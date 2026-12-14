@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Diary</title>
+<meta name="claude:search" content="Pocket Diary is a cute digital diary. Write dated memories, attach photos, pin quick sticky notes, pick pastel themes and browse entries by month. Entries are saved in the browser on this device. Resembles a journaling app or scrapbook.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff3f6;--paper:#fffdf9;--ink:#4a3a40;--mute:#9b8890;--acc:#f08aa6;--acc2:#ffd6e1;--line:#f5dbe3;--n1:#ffe9a8;--n2:#cdeffd;--n3:#d8f5d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[data-theme=mint]{--bg:#eefaf3;--paper:#fcfffd;--ink:#34493d;--mute:#84a091;--acc:#4fbf8a;--acc2:#cdf1de;--line:#d9efe3}
+[data-theme=lavender]{--bg:#f4f0ff;--paper:#fdfcff;--ink:#43395e;--mute:#968bb3;--acc:#9a7bf0;--acc2:#e1d8ff;--line:#e4defa}
+[data-theme=sky]{--bg:#eef7ff;--paper:#fcfeff;--ink:#34495e;--mute:#8aa0b5;--acc:#4aa3f0;--acc2:#cfe7ff;--line:#d9eafa}
+[data-theme=midnight]{--bg:#1e1a2b;--paper:#2a2540;--ink:#f1ebff;--mute:#a79dc4;--acc:#ff9ec0;--acc2:#3d3560;--line:#3a3358;--n1:#6b5d2e;--n2:#2f5668;--n3:#3b6038}
+html{scroll-padding-top:20px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Nunito,system-ui,sans-serif;min-height:100vh;transition:background .3s}
+h1,h2,h3,.hand{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:300px 1fr;gap:20px;max-width:1150px;margin:0 auto;padding:20px}
+.side,.desk{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:20px}
+.side{display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:20px;max-height:calc(100vh - 40px)}
+.brand{font-size:38px;line-height:1;color:var(--acc)}
+.pill{border:0;background:var(--acc);color:#fff;border-radius:99px;padding:10px 18px;font-weight:800}
+.pill:hover{filter:brightness(1.07)}
+.ghost{background:var(--acc2);color:var(--ink)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 12px;width:100%}
+.list{overflow:auto;display:flex;flex-direction:column;gap:4px;flex:1;min-height:80px}
+.mon{font:700 22px Caveat,cursive;color:var(--acc);margin-top:8px}
+.ent{display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:8px 10px;border-radius:14px;width:100%}
+.ent:hover,.ent[aria-current=true]{background:var(--acc2)}
+.ent .d{font-weight:800;min-width:34px;text-align:center;line-height:1.1}
+.ent .d small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.ent span.t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.themes{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.sw{width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.desk{display:flex;flex-direction:column;gap:16px}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.top label{font-size:13px;color:var(--mute);display:block}
+.moods{display:flex;gap:6px}
+.mood{font-size:22px;background:none;border:2px solid transparent;border-radius:50%;width:42px;height:42px}
+.mood[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}
+.title{font:700 34px Caveat,cursive;border:0;border-bottom:2px dashed var(--line);border-radius:0;background:none;padding:4px 2px}
+.text{min-height:240px;resize:vertical;line-height:1.9;background:repeating-linear-gradient(transparent,transparent 28px,var(--line) 29px);background-color:var(--paper)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 2px 8px #0002;transform:rotate(-1.5deg)}
+.ph:nth-child(even){transform:rotate(1.5deg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;line-height:1}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stat{color:var(--mute);font-size:14px;margin-left:auto}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.notes h2{font-size:30px}
+.sticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.st{padding:12px;border-radius:6px 6px 18px 6px;min-height:110px;position:relative;font:500 20px/1.2 Caveat,cursive;box-shadow:2px 3px 8px #0002;color:#4a3a40}
+.st:nth-child(3n+1){background:var(--n1);transform:rotate(-1.5deg)}
+.st:nth-child(3n+2){background:var(--n2);transform:rotate(1deg)}
+.st:nth-child(3n){background:var(--n3);transform:rotate(-.5deg)}
+.st button{position:absolute;right:6px;bottom:4px;background:none;border:0;font-size:13px;color:#4a3a4099}
+.addnote{display:flex;gap:8px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,100px);background:var(--ink);color:var(--paper);padding:10px 22px;border-radius:99px;transition:.3s;z-index:9}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:820px){.app{grid-template-columns:1fr;padding:12px}.side{position:static;max-height:none}.list{max-height:240px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1 class="brand">Pocket Diary ♡</h1>
+    <button class="pill" id="new">+ New entry</button>
+    <input id="q" type="search" placeholder="Search memories" aria-label="Search memories">
+    <select id="mf" aria-label="Filter by month"></select>
+    <div class="list" id="list" aria-label="Entries by date"></div>
+    <div class="themes" id="themes">Theme</div>
+  </aside>
+
+  <main class="desk">
+    <div class="top">
+      <div><label for="date">Date</label><input type="date" id="date"></div>
+      <div><label>Today’s mood</label><div class="moods" id="moods"></div></div>
+    </div>
+    <input class="title" id="title" placeholder="Give today a title" aria-label="Entry title">
+    <textarea class="text" id="text" placeholder="Dear diary, today I…" aria-label="Memory"></textarea>
+    <div class="photos" id="photos"></div>
+    <div class="bar">
+      <button class="pill ghost" id="addph">📷 Add photos</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <button class="pill" id="save">Save entry</button>
+      <button class="pill ghost" id="del">Delete</button>
+      <span class="stat" id="stat"></span>
+    </div>
+    <section class="notes">
+      <h2>Sticky notes</h2>
+      <div class="addnote"><input id="nt" placeholder="Jot a quick note" aria-label="New sticky note"><button class="pill" id="addnote">Pin</button></div>
+      <div class="sticks" id="sticks"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const MOODS=["😊","🥰","😌","😴","😢","😡"];
+const THEMES={blush:"#f08aa6",mint:"#4fbf8a",lavender:"#9a7bf0",sky:"#4aa3f0",midnight:"#1e1a2b"};
+const KEY="pocket-diary:v1";
+let st={entries:[],notes:[],theme:null},cur=null,delArm=false;
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+if(!st.theme)st.theme=matchMedia("(prefers-color-scheme: dark)").matches?"midnight":"blush";
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){toast("Storage is full. Remove a few photos to save.");return false}}
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyTheme(){document.documentElement.dataset.theme=st.theme;
+  $("#themes").innerHTML="Theme "+Object.keys(THEMES).map(t=>`<button class="sw" data-t="${t}" aria-pressed="${t==st.theme}" aria-label="${t} theme" style="background:${THEMES[t]}"></button>`).join("")}
+function blank(){return{id:"e"+Date.now(),date:today(),mood:"😊",title:"",text:"",photos:[]}}
+function open(e){cur=e?JSON.parse(JSON.stringify(e)):blank();delArm=false;$("#del").textContent="Delete";
+  $("#date").value=cur.date;$("#title").value=cur.title;$("#text").value=cur.text;drawMoods();drawPhotos();drawList();stat()}
+function drawMoods(){$("#moods").innerHTML=MOODS.map(m=>`<button class="mood" data-m="${m}" aria-pressed="${m==cur.mood}" aria-label="Mood ${m}">${m}</button>`).join("")}
+function drawPhotos(){$("#photos").innerHTML=cur.photos.map((p,i)=>`<div class="ph"><img src="${p}" alt="Diary photo ${i+1}"><button data-r="${i}" aria-label="Remove photo">×</button></div>`).join("")}
+function stat(){const w=($("#text").value.trim().match(/\S+/g)||[]).length;$("#stat").textContent=w+" words · "+st.entries.length+" memories saved"}
+function drawList(){
+  const q=$("#q").value.toLowerCase(),mf=$("#mf").value;
+  const months=[...new Set(st.entries.map(e=>e.date.slice(0,7)))].sort().reverse();
+  $("#mf").innerHTML=`<option value="">All months</option>`+months.map(m=>`<option value="${m}" ${m==mf?"selected":""}>${new Date(m+"-02").toLocaleDateString(undefined,{month:"long",year:"numeric"})}</option>`).join("");
+  const list=st.entries.filter(e=>(!mf||e.date.startsWith(mf))&&(!q||(e.title+e.text).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  let h="",last="";
+  list.forEach(e=>{const m=e.date.slice(0,7);if(m!=last){last=m;h+=`<div class="mon">${new Date(m+"-02").toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div>`}
+    const d=new Date(e.date+"T12:00");
+    h+=`<button class="ent" data-id="${e.id}" aria-current="${cur&&cur.id==e.id}"><span class="d">${d.getDate()}<small>${d.toLocaleDateString(undefined,{weekday:"short"})}</small></span><span class="t">${e.mood} ${esc(e.title||"Untitled")}</span></button>`});
+  $("#list").innerHTML=h||`<p class="empty">No entries yet. Write your first memory!</p>`}
+function drawNotes(){$("#sticks").innerHTML=st.notes.map(n=>`<div class="st">${esc(n.text)}<button data-n="${n.id}" aria-label="Remove note">remove</button></div>`).join("")||`<p class="empty">Pin a quick thought above.</p>`}
+function shrink(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};i.onerror=()=>res(null);i.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)})}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id=="new")open();
+  else if(t.dataset.id)open(st.entries.find(x=>x.id==t.dataset.id));
+  else if(t.dataset.m){cur.mood=t.dataset.m;drawMoods()}
+  else if(t.dataset.t){st.theme=t.dataset.t;persist();applyTheme()}
+  else if(t.dataset.r){cur.photos.splice(+t.dataset.r,1);drawPhotos()}
+  else if(t.id=="addph")$("#file").click();
+  else if(t.id=="save"){cur.date=$("#date").value||today();cur.title=$("#title").value.trim();cur.text=$("#text").value;
+    const i=st.entries.findIndex(x=>x.id==cur.id);if(i<0)st.entries.push(cur);else st.entries[i]=cur;
+    if(persist())toast("Saved to your diary ♡");else if(i<0)st.entries.pop();drawList();stat()}
+  else if(t.id=="del"){const i=st.entries.findIndex(x=>x.id==cur.id);
+    if(i<0){open();return}
+    if(!delArm){delArm=true;t.textContent="Tap again to delete";return}
+    st.entries.splice(i,1);persist();toast("Entry deleted");open()}
+  else if(t.id=="addnote"){const v=$("#nt").value.trim();if(v){st.notes.unshift({id:"n"+Date.now(),text:v});$("#nt").value="";persist();drawNotes()}}
+  else if(t.dataset.n){st.notes=st.notes.filter(n=>n.id!=t.dataset.n);persist();drawNotes()}
+});
+$("#file").onchange=async e=>{for(const f of e.target.files){const d=await shrink(f);if(d)cur.photos.push(d)}e.target.value="";drawPhotos()};
+$("#q").oninput=drawList;$("#mf").onchange=drawList;$("#text").oninput=stat;
+$("#nt").onkeydown=e=>{if(e.key=="Enter")$("#addnote").click()};
+applyTheme();drawNotes();open(st.entries.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]);
+</script>
+</body>
+</html>
